@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PIXEL SHIFT: DRAG RACING</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="app">
+ <!-- TOP BAR -->
+ <div id="topbar"><div class="logo">PIXEL <span>SHIFT</span><small>DRAG RACING</small></div>
+  <div class="cash">💵 SHIFT CASH <b id="cashVal">$0</b></div><button class="iconbtn" id="btnSound">🔊</button></div>
+
+ <!-- MAIN MENU -->
+ <section class="screen" id="scr-menu">
+  <canvas id="menuCar" width="960" height="220"></canvas>
+  <div class="menuGrid">
+   <button class="big" data-go="career">🏆 CAREER</button>
+   <button class="big" data-go="quick">🏁 QUICK RACE</button>
+   <button class="big" data-go="garage">🚗 GARAGE</button>
+   <button class="big" data-go="shop">🔧 UPGRADE SHOP</button>
+   <button class="big" data-go="board">📊 LEADERBOARD</button>
+   <button class="big" data-go="settings">⚙️ SETTINGS</button>
+  </div>
+  <p class="hint">Desktop: SPACE/W gas · SHIFT/E shift · N NOS · ESC pause &nbsp;|&nbsp; Mobile: on-screen pedals</p>
+ </section>
+
+ <!-- GARAGE -->
+ <section class="screen hidden" id="scr-garage">
+  <h2>🚗 GARAGE <button class="back" data-go="menu">← MENU</button></h2>
+  <canvas id="garageCar" width="960" height="300"></canvas>
+  <div id="carName" class="carName"></div>
+  <div class="row"><button id="prevCar">◀</button><div id="carStats" class="stats"></div><button id="nextCar">▶</button></div>
+  <div class="row" id="paintRow"></div>
+  <div class="row" id="wheelRow"></div>
+  <div class="row"><label>Spoiler <input type="checkbox" id="spoilerChk"></label>
+   <button id="buyCarBtn" class="buy">BUY</button><button id="selectCarBtn" class="buy">SELECT</button>
+   <button id="shopFromGarage" class="buy">🔧 UPGRADES</button></div>
+  <div id="garageMsg" class="msg"></div>
+ </section>
+
+ <!-- SHOP -->
+ <section class="screen hidden" id="scr-shop">
+  <h2>🔧 UPGRADE SHOP <button class="back" data-go="menu">← MENU</button></h2>
+  <p id="shopCar" class="carName"></p><div id="shopList"></div><div id="shopMsg" class="msg"></div>
+ </section>
+
+ <!-- CAREER -->
+ <section class="screen hidden" id="scr-career">
+  <h2>🏆 CAREER <button class="back" data-go="menu">← MENU</button></h2><div id="careerList"></div>
+ </section>
+
+ <!-- QUICK RACE -->
+ <section class="screen hidden" id="scr-quick">
+  <h2>🏁 QUICK RACE <button class="back" data-go="menu">← MENU</button></h2>
+  <div class="row"><span>Distance:</span><button class="opt" data-dist="201">1/8 MILE</button><button class="opt sel" data-dist="402">1/4 MILE</button></div>
+  <div class="row"><span>Track:</span><button class="opt sel" data-track="0">🌃 NEON CITY</button><button class="opt" data-track="1">🏭 INDUSTRIAL</button></div>
+  <div class="row"><span>Opponent:</span><button class="opt" data-diff="0">EASY</button><button class="opt sel" data-diff="1">NORMAL</button><button class="opt" data-diff="2">HARD</button></div>
+  <div class="row"><label><input type="checkbox" id="quickNos"> AI uses NOS</label></div>
+  <button class="big start" id="startQuick">▶ START RACE</button>
+ </section>
+
+ <!-- LEADERBOARD -->
+ <section class="screen hidden" id="scr-board">
+  <h2>📊 LEADERBOARD <button class="back" data-go="menu">← MENU</button></h2><div id="boardList"></div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section class="screen hidden" id="scr-settings">
+  <h2>⚙️ SETTINGS <button class="back" data-go="menu">← MENU</button></h2>
+  <div class="setRow"><span>Music volume</span><input type="range" id="setMusic" min="0" max="100"></div>
+  <div class="setRow"><span>SFX volume</span><input type="range" id="setSfx" min="0" max="100"></div>
+  <div class="setRow"><span>Automatic transmission</span><input type="checkbox" id="setAuto"></div>
+  <div class="setRow"><span>Screen shake</span><input type="checkbox" id="setShake"></div>
+  <div class="setRow"><span>Reduced effects</span><input type="checkbox" id="setFx"></div>
+  <p class="hint">Controls — SPACE/W: GAS · SHIFT/E: SHIFT UP · N: NOS · ESC: PAUSE · Touch: GAS / SHIFT / NOS pedals</p>
+  <button class="buy danger" id="resetSave">🗑 RESET SAVE DATA</button><div id="setMsg" class="msg"></div>
+ </section>
+
+ <!-- RACE -->
+ <section class="screen hidden" id="scr-race">
+  <div id="raceWrap"><canvas id="raceCv" width="960" height="540"></canvas>
+   <div id="hudTop"><span id="hudPos">POS 1/2</span><span id="hudDist">0m</span><span id="hudTime">0.00s</span><span id="hudOpp"></span><button id="pauseBtn">⏸</button></div>
+   <div id="countTxt"></div>
+   <div id="touchCtl">
+    <button id="tGas">GAS</button><button id="tShift">SHIFT ▲</button><button id="tNos">NOS</button>
+   </div>
+  </div>
+ </section>
+
+ <!-- RESULTS -->
+ <section class="screen hidden" id="scr-results">
+  <h2 id="resTitle">🏁 RESULTS</h2><div id="resBody"></div>
+  <div class="row"><button class="big" id="resRetry">🔁 RETRY</button><button class="big" id="resCont">▶ CONTINUE</button><button class="big" id="resMenu">🏠 MAIN MENU</button></div>
+ </section>
+
+ <!-- PAUSE -->
+ <div id="pauseOv" class="hidden"><h2>⏸ PAUSED</h2><button class="big" id="resumeBtn">▶ RESUME</button><button class="big" id="quitBtn">🏠 QUIT TO MENU</button></div>
+</div>
+<script src="game.js"></script>
+</body></html>

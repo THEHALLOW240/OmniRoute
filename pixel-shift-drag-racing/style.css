@@ -52,6 +52,8 @@ button{font-family:inherit;cursor:pointer}
 #touchCtl button{pointer-events:auto;width:30%;padding:22px 0;font-size:18px;font-weight:900;border-radius:10px;border:3px solid #fff;color:#fff;opacity:.92}
 #tGas{background:#0a5}#tShift{background:#36c}#tNos{background:#a0c}
 #touchCtl button:active{transform:scale(.94)}
+#resTitle.victory{color:#5f5;animation:resPop .55s ease-out}
+@keyframes resPop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
 #resBody{background:#101736;border:2px solid #2a3570;border-radius:8px;padding:14px;line-height:2;font-size:16px}
 #resBody b{color:#fa0}
 #pauseOv{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;z-index:50}

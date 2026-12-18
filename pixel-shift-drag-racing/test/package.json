@@ -1,0 +1,11 @@
+{
+  "name": "pixel-shift-tests",
+  "private": true,
+  "description": "Automated QA harness for PIXEL SHIFT: DRAG RACING (jsdom)",
+  "scripts": {
+    "test": "node run-tests.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.0"
+  }
+}

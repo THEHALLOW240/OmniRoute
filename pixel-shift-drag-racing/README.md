@@ -21,3 +21,13 @@ Or open `index.html` directly in a browser.
 - Sound: WebAudio synth engine/beeps/NOS/music, volume + mute in Settings
 - Save: localStorage (cash, cars, upgrades, customisation, career, PBs, settings) + reset with confirmation
 - Controls: SPACE/W gas, SHIFT/E shift, N NOS, ESC pause; touch GAS/SHIFT/NOS pedals on mobile
+
+## Testing
+Automated QA suite (jsdom, 140 assertions covering the full spec checklist —
+navigation, countdown/false start, physics, AI launch, gears, NOS, purchases,
+upgrades, career unlocking, save/load/corrupt-save/reset, touch + keyboard):
+```
+cd test && npm install && npm test
+```
+`npm run capture` (in test/) renders key frames to `test/frames/*.png` for
+visual inspection via a built-in canvas→PNG rasterizer (no browser needed).

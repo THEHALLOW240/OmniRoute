@@ -48,9 +48,14 @@ button{font-family:inherit;cursor:pointer}
 #hudTop span{background:rgba(5,8,25,.85);border:2px solid #3df;padding:4px 10px;border-radius:6px;font-weight:bold;font-size:14px}
 #pauseBtn{margin-left:auto;background:#e11;color:#fff;border:2px solid #fff;border-radius:6px;padding:4px 12px;font-size:16px}
 #countTxt{position:absolute;top:18%;left:0;right:0;text-align:center;font-size:64px;font-weight:900;color:#5f5;text-shadow:4px 4px 0 #000;pointer-events:none}
-#touchCtl{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
-#touchCtl button{pointer-events:auto;width:30%;padding:22px 0;font-size:18px;font-weight:900;border-radius:10px;border:3px solid #fff;color:#fff;opacity:.92}
-#tGas{background:#0a5}#tShift{background:#36c}#tNos{background:#a0c}
+#countTxt.pop{animation:cntPop .35s ease-out}
+@keyframes cntPop{0%{transform:scale(1.7);opacity:0}55%{transform:scale(.95);opacity:1}100%{transform:scale(1)}}
+#touchCtl{position:absolute;bottom:6px;left:6px;right:6px;display:flex;gap:8px;justify-content:center;pointer-events:none}
+#touchCtl button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;flex:1 1 0;max-width:150px;padding:18px 6px;font-size:16px;font-weight:900;border-radius:10px;border:3px solid #fff;color:#fff;opacity:.94}
+#touchCtl .gas{flex:1.7 1 0;background:#0a5;max-width:200px}
+#touchCtl .brake{background:#c22}
+#touchCtl .shift{background:#36c}
+#touchCtl .nos{background:#a0c}
 #touchCtl button:active{transform:scale(.94)}
 #resTitle.victory{color:#5f5;animation:resPop .55s ease-out}
 @keyframes resPop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.18);opacity:1}100%{transform:scale(1)}}
@@ -60,4 +65,4 @@ button{font-family:inherit;cursor:pointer}
 #pauseOv .big{width:260px}
 canvas{image-rendering:pixelated;max-width:100%}
 #menuCar,#garageCar{width:100%;background:linear-gradient(#0a0f2a,#131a3d);border:2px solid #2a3570;border-radius:8px}
-@media(max-width:600px){.logo{font-size:19px}#countTxt{font-size:40px}.big{padding:13px 6px;font-size:13px}}
+@media(max-width:600px){.logo{font-size:19px}#countTxt{font-size:40px}.big{padding:13px 6px;font-size:13px}#touchCtl button{padding:14px 4px;font-size:13px}#touchCtl{gap:5px}}

@@ -19,7 +19,7 @@
    <button class="big" data-go="board">📊 LEADERBOARD</button>
    <button class="big" data-go="settings">⚙️ SETTINGS</button>
   </div>
-  <p class="hint">Desktop: SPACE/W gas · SHIFT/E shift · N NOS · ESC pause &nbsp;|&nbsp; Mobile: on-screen pedals</p>
+  <p class="hint">Desktop: W/↑/SPACE gas · S/↓ brake · SHIFT/E shift · N NOS · ESC pause &nbsp;|&nbsp; Mobile: on-screen pedals</p>
  </section>
 
  <!-- GARAGE -->
@@ -30,6 +30,10 @@
   <div class="row"><button id="prevCar">◀</button><div id="carStats" class="stats"></div><button id="nextCar">▶</button></div>
   <div class="row" id="paintRow"></div>
   <div class="row" id="wheelRow"></div>
+  <div class="row" id="viewRow"><span>VIEW:</span>
+   <button id="viewSide" class="opt sel">SIDE</button>
+   <button id="viewRear" class="opt">REAR ¾</button>
+   <button id="viewFront" class="opt">FRONT ¾</button></div>
   <div class="row"><label>Spoiler <input type="checkbox" id="spoilerChk"></label>
    <button id="buyCarBtn" class="buy">BUY</button><button id="selectCarBtn" class="buy">SELECT</button>
    <button id="shopFromGarage" class="buy">🔧 UPGRADES</button></div>
@@ -70,7 +74,7 @@
   <div class="setRow"><span>Automatic transmission</span><input type="checkbox" id="setAuto"></div>
   <div class="setRow"><span>Screen shake</span><input type="checkbox" id="setShake"></div>
   <div class="setRow"><span>Reduced effects</span><input type="checkbox" id="setFx"></div>
-  <p class="hint">Controls — SPACE/W: GAS · SHIFT/E: SHIFT UP · N: NOS · ESC: PAUSE · Touch: GAS / SHIFT / NOS pedals</p>
+  <p class="hint">Controls — W/↑/SPACE: GAS · S/↓: BRAKE · SHIFT/E: SHIFT UP · N: NOS · ESC: PAUSE · Touch: GAS / BRAKE / SHIFT / NOS pedals</p>
   <button class="buy danger" id="resetSave">🗑 RESET SAVE DATA</button><div id="setMsg" class="msg"></div>
  </section>
 
@@ -80,7 +84,7 @@
    <div id="hudTop"><span id="hudPos">POS 1/2</span><span id="hudDist">0m</span><span id="hudTime">0.00s</span><span id="hudOpp"></span><button id="pauseBtn">⏸</button></div>
    <div id="countTxt"></div>
    <div id="touchCtl">
-    <button id="tGas">GAS</button><button id="tShift">SHIFT ▲</button><button id="tNos">NOS</button>
+    <button id="tBrake" class="ctl brake">BRAKE</button><button id="tShift" class="ctl shift">SHIFT ▲</button><button id="tNos" class="ctl nos">NOS</button><button id="tGas" class="ctl gas">GAS</button>
    </div>
   </div>
  </section>

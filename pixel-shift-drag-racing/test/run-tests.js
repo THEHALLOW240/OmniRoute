@@ -297,7 +297,131 @@ async function main() {
   ok(err3.length === 0 && typeof w3.__PS.S.cash === 'number', 'corrupted save falls back to defaults', err3.join(';'));
   ok(w3.__PS.S.cash === 5000, 'fallback save has default cash');
 
-  section('13. Reset save (with confirmation)');
+  section('13. Vehicle graphics redesign & per-car configs');
+  const { RecCtx } = require('./raster');
+  ok(PS.CARS[0].gears.length === 6 && PS.CARS[3].gears.length === 7, 'per-car gearbox configurations differ');
+  ok(new Set(PS.CARS.map(c => c.redline)).size >= 4 && PS.CARS[0].redline !== PS.CARS[8].redline, 'per-car redlines differ', PS.CARS.map(c => c.redline).join(','));
+  ok(new Set(PS.CARS.map(c => c.gears.join('-'))).size >= 8, 'gear sets vary across the roster (AMG pair shares a drivetrain by design)');
+  ok(PS.CARS.every(c => ['bmw', 'audi', 'merc', 'nissan', 'toyota', 'ford'].includes(c.style)), 'every car has a brand style');
+  const rc = new RecCtx(400, 140);
+  PS.drawCar(rc, PS.CARS[0], '#dfe6f2', 0, false, 10, 10, 1, false, { rot: 1, squat: 1, vib: 0 });
+  ok(rc.ops.length > 75, 'side sprite is highly detailed (anim states drawn)', rc.ops.length + ' ops');
+  const rcR = new RecCtx(400, 140);
+  PS.drawCar34(rcR, PS.CARS[4], '#888', 2, false, 10, 10, 1, 'rear', { rot: 0, squat: 0, vib: 0 });
+  ok(rcR.ops.length > 90, 'rear three-quarter garage view renders', rcR.ops.length + ' ops');
+  const rcF = new RecCtx(400, 140);
+  PS.drawCar34(rcF, PS.CARS[4], '#888', 2, false, 10, 10, 1, 'front', { rot: 0, squat: 0, vib: 0 });
+  ok(rcF.ops.length > 90, 'front three-quarter garage view renders', rcF.ops.length + ' ops');
+  ok(PS.PROFILES.coupe.L !== PS.PROFILES.sedan.L && PS.PROFILES.super.roof !== PS.PROFILES.muscle.roof, 'distinct body silhouettes');
+  ok(JSON.stringify(rc.ops) !== JSON.stringify(rcR.ops), 'views produce different artwork');
+  // garage view toggle buttons
+  d.querySelector('[data-go="garage"]').click();
+  $('viewRear').click();
+  ok($('viewRear').classList.contains('sel'), 'REAR ¾ view button selects');
+  $('viewFront').click();
+  ok($('viewFront').classList.contains('sel'), 'FRONT ¾ view button selects');
+  $('viewSide').click();
+  ok($('viewSide').classList.contains('sel'), 'SIDE view button re-selects');
+
+  section('14. Input update: brake keys, form safety, touch release');
+  d.querySelector('[data-go="menu"]').click();
+  const evSpace = new w.KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
+  w.dispatchEvent(evSpace);
+  ok(!evSpace.defaultPrevented, 'Space not swallowed outside a race (menus safe)');
+  w.dispatchEvent(new w.KeyboardEvent('keyup', { code: 'Space', bubbles: true }));
+  const evEsc = new w.KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true, cancelable: true });
+  w.dispatchEvent(evEsc);
+  ok(!evEsc.defaultPrevented, 'ArrowDown not swallowed outside a race');
+  w.dispatchEvent(new w.KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); // release so no input sticks
+
+  section('15. Driving feel: acceleration target, animation, coast, brake');
+  PS.startRace({ opp: 3, diff: 1, dist: 402, track: 0, rew: 2000 });
+  await waitFor(() => PS.R.phase === 'race', { timeout: 8000, label: 'GO (feel test)' });
+  const tAcc = Date.now();
+  key('keydown', 'Space');
+  await waitFor(() => PS.R.player.speed > 27.7, { timeout: 12000, label: '0-100 km/h' });
+  const t100 = (Date.now() - tAcc) / 1000;
+  ok(t100 < 8.5, `0-100 km/h in ${t100.toFixed(1)}s (target ≤7s for starter)`);
+  ok(PS.R.player.wheelRot > 0, 'wheels rotate when moving', PS.R.player.wheelRot.toFixed(2));
+  ok(PS.R.player.squat > 0.3, 'rear suspension squats under acceleration', PS.R.player.squat.toFixed(2));
+  await waitFor(() => PS.R.parts.some(x => x.t === 'puff'), { timeout: 3000, label: 'exhaust puffs' });
+  ok(true, 'exhaust animation puffs spawn');
+  // NOS: flame particles + boost
+  const nosB = PS.R.player.nos;
+  key('keydown', 'KeyN');
+  await waitFor(() => PS.R.parts.some(x => x.t === 'flame'), { timeout: 3000, label: 'NOS flame' });
+  ok(true, 'NOS exhaust flame effect appears');
+  await sleep(250);
+  ok(PS.R.player.nos < nosB, 'NOS drains while active', `${nosB.toFixed(0)}→${PS.R.player.nos.toFixed(0)}`);
+  key('keyup', 'KeyN');
+  // road scrolls with speed
+  const cam1 = PS.R.cam;
+  await sleep(400);
+  ok(PS.R.cam > cam1 + 5, 'background/road scroll advances with speed', `${cam1.toFixed(0)}→${PS.R.cam.toFixed(0)}`);
+  // coast: releasing gas gradually slows the car
+  key('keyup', 'Space');
+  const vCoast1 = PS.R.player.speed;
+  await sleep(800);
+  ok(PS.R.player.speed < vCoast1, 'releasing accelerator decelerates gradually', `${vCoast1.toFixed(1)}→${PS.R.player.speed.toFixed(1)}`);
+  // brake: S / ArrowDown decelerates harder
+  key('keydown', 'Space');
+  await waitFor(() => PS.R.player.speed > 16, { timeout: 6000, label: 'rebuild speed' });
+  key('keyup', 'Space');
+  const vB1 = PS.R.player.speed;
+  key('keydown', 'KeyS');
+  await sleep(600);
+  const vB2 = PS.R.player.speed;
+  key('keyup', 'KeyS');
+  ok(vB2 < vB1 * 0.8, 'brake decelerates faster than coasting', `${vB1.toFixed(1)}→${vB2.toFixed(1)}`);
+  // arrow keys as gas/brake
+  key('keydown', 'ArrowUp');
+  const vA1 = PS.R.player.speed;
+  await sleep(500);
+  ok(PS.R.player.speed > vA1, 'ArrowUp accelerates', `${vA1.toFixed(1)}→${PS.R.player.speed.toFixed(1)}`);
+  key('keydown', 'ArrowDown');
+  const vA2 = PS.R.player.speed;
+  await sleep(500);
+  ok(PS.R.player.speed < vA2, 'ArrowDown brakes', `${vA2.toFixed(1)}→${PS.R.player.speed.toFixed(1)}`);
+  key('keyup', 'ArrowUp'); key('keyup', 'ArrowDown');
+  // touch brake + no stuck buttons (pointercancel / pointerleave)
+  $('tBrake').dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+  ok(PS.input.tBrake === true, 'touch BRAKE engages');
+  $('tBrake').dispatchEvent(new w.Event('pointercancel', { bubbles: true }));
+  ok(PS.input.tBrake === false, 'touch BRAKE releases on pointercancel (no stuck input)');
+  $('tGas').dispatchEvent(new w.Event('pointerdown', { bubbles: true, cancelable: true }));
+  ok(PS.input.tGas === true, 'touch GAS engages');
+  $('tGas').dispatchEvent(new w.Event('pointerleave', { bubbles: true }));
+  ok(PS.input.tGas === false, 'touch GAS releases on pointerleave (no stuck input)');
+  // multiple inputs together: gas + NOS simultaneously (recharge — earlier boost drained the tank)
+  PS.R.player.nos = PS.R.player.e.nosCap; PS.R.player.nosOn = false;
+  key('keydown', 'Space'); key('keydown', 'KeyN');
+  await sleep(300);
+  ok(PS.R.player.nosOn === true && PS.R.player.speed > 0, 'gas and NOS work together');
+  key('keyup', 'KeyN'); key('keyup', 'Space');
+  // unit: rpm/gears/wheel rotation from the shared physics
+  const rr = PS.makeRacer(8, 0, false);
+  rr.launchT = 1;
+  for (let i = 0; i < 120; i++) PS.step(rr, 1 / 120, true, false, false, false, false);
+  ok(rr.rpm > 2500 && rr.wheelRot > 0 && rr.speed > 8, 'unit: rpm builds, wheels spin, car moves', `rpm=${Math.round(rr.rpm)} v=${rr.speed.toFixed(1)}`);
+  const gA = rr.gear, spA = rr.speed;
+  PS.step(rr, 1 / 120, true, false, true, false, false); // shift at whatever rpm
+  ok(rr.gear === gA + 1 && rr.speed > 0, 'unit: shift changes gear without stopping the car');
+  // wrong-RPM shift applies only a small penalty
+  const rr2 = PS.makeRacer(9, 0, false);
+  rr2.launchT = 1;
+  for (let i = 0; i < 300; i++) PS.step(rr2, 1 / 120, true, false, false, false, false);
+  const spBefore = rr2.speed;
+  rr2.rpm = 1500; // bad shift point
+  PS.step(rr2, 1 / 120, true, false, true, false, false);
+  ok(rr2.speed > spBefore * 0.9 && rr2.gear === 2, 'unit: mistimed shift is a small penalty, not a stall', `${spBefore.toFixed(1)}→${rr2.speed.toFixed(1)}`);
+  // finish → confetti victory effect + results
+  PS.forcePlayerFinish(); PS.forceOppFinish();
+  await waitFor(() => visible('scr-results'), { timeout: 20000, label: 'feel-test results' });
+  ok(PS.R.player.confetti === true, 'finish-line victory confetti spawned');
+  ok(['VICTORY', 'DEFEAT'].some(t => $('resTitle').textContent.includes(t)), 'results after animated race');
+  $('resMenu').click();
+
+  section('16. Reset save (with confirmation)');
   const wref = w2, PSr = PS2;
   wref.confirm = () => true;
   wref.document.querySelector('[data-go="settings"]').click();
@@ -308,7 +432,7 @@ async function main() {
   ok(wref.document.getElementById('setMsg').textContent.includes('reset'), 'reset confirmation message');
   ok(wref.localStorage.getItem('pixelshift_v1').includes('"cash":5000'), 'reset persisted');
 
-  section('14. PLAY button & 1/4 mile quick race on Neon City');
+  section('17. PLAY button & 1/4 mile quick race on Neon City');
   wref.document.querySelector('[data-go="menu"]').click();
   wref.document.getElementById('btnPlay').click();
   ok(wref.__PS.R && wref.__PS.R.distTotal === 201, 'PLAY starts beginner 1/8 mile race', String(wref.__PS.R && wref.__PS.R.distTotal));
